@@ -1,0 +1,6 @@
+# Runtime deps for the Streamlit app (also used by Streamlit Community Cloud)
+numpy>=2.0
+scipy>=1.10
+pandas>=2.0
+plotly>=5.18
+streamlit>=1.50
