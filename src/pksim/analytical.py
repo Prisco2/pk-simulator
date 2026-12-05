@@ -65,3 +65,34 @@ def accumulation_ratio(k: float, tau: float) -> float:
 def css_average(dose: float, tau: float, CL: float, F: float = 1.0) -> float:
     """Average steady-state concentration: Css,avg = F D / (CL tau)."""
     return F * dose / (CL * tau)
+
+
+def mm_bolus(t, dose: float, V: float, Vmax: float, Km: float) -> np.ndarray:
+    """One-compartment IV bolus with pure Michaelis-Menten elimination.
+
+    ``V dC/dt = -Vmax C / (Km + C)`` integrates to
+    ``Km ln(C0/C) + (C0 - C) = (Vmax/V) t``, which solves with the Lambert W
+    function:  C(t) = Km W( (C0/Km) exp((C0 - Vmax t / V) / Km) ).
+    """
+    from scipy.special import lambertw
+
+    t = np.asarray(t, float)
+    C0 = dose / V
+    arg = (C0 / Km) * np.exp((C0 - Vmax * np.clip(t, 0, None) / V) / Km)
+    return np.where(t >= 0, Km * lambertw(arg).real, 0.0)
+
+
+def mm_css_infusion(rate: float, Vmax: float, Km: float, CL: float = 0.0) -> float:
+    """Steady-state concentration of a constant infusion ``rate`` (mg/h) under
+    Michaelis-Menten elimination: solves ``rate = CL C + Vmax C / (Km + C)``.
+
+    With CL = 0 this is ``Km rate / (Vmax - rate)``, and no steady state exists
+    when ``rate >= Vmax``: the drug accumulates without bound.
+    """
+    if CL == 0:
+        if rate >= Vmax:
+            return float("inf")
+        return Km * rate / (Vmax - rate)
+    # CL C^2 + (CL Km + Vmax - rate) C - rate Km = 0, positive root
+    b = CL * Km + Vmax - rate
+    return (-b + np.sqrt(b * b + 4 * CL * rate * Km)) / (2 * CL)

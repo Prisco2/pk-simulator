@@ -2,20 +2,36 @@
 
 from . import analytical
 from .dosing import Dose, Regimen, Route
-from .models import CompartmentModel, OneCompartment, SimulationResult, TwoCompartment
+from .fitting import FitResult, fit
+from .models import (
+    CompartmentModel,
+    OneCompartment,
+    SimulationResult,
+    ThreeCompartment,
+    TwoCompartment,
+)
 from .nca import NCAResult, nca
+from .pd import EmaxModel
+from .population import PopulationResult, omega_from_cv, simulate_population
 
 __all__ = [
+    "CompartmentModel",
     "Dose",
+    "EmaxModel",
+    "FitResult",
+    "NCAResult",
+    "OneCompartment",
+    "PopulationResult",
     "Regimen",
     "Route",
-    "CompartmentModel",
-    "OneCompartment",
-    "TwoCompartment",
     "SimulationResult",
-    "NCAResult",
-    "nca",
+    "ThreeCompartment",
+    "TwoCompartment",
     "analytical",
+    "fit",
+    "nca",
+    "omega_from_cv",
+    "simulate_population",
 ]
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
